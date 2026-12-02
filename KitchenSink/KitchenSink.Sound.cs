@@ -1,6 +1,7 @@
 ﻿using FoxEngineLib.Types.UI;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
+using System;
 using System.Threading.Channels;
 
 internal partial class KitchenSink : FoxEngine
@@ -12,6 +13,8 @@ internal partial class KitchenSink : FoxEngine
     Button addSoundGenerator2 = new(100, 20, 60, 20, "White");
 
     Button addSoundGenerator3 = new(165, 20, 60, 20, "MP3");
+
+    Button addSoundGenerator4 = new(230, 20, 60, 20, "MP3DC");
 
     void CreateSoundTest()
     {
@@ -27,28 +30,45 @@ internal partial class KitchenSink : FoxEngine
             Type = SignalGeneratorType.White
         });
 
-        addSoundGenerator3.OnClick += (s, e) => MainMixer.AddMixerInput(new MediaFoundationReader("https://media.foxcouncil.com/radio/awoo.mp3"));
+        addSoundGenerator3.OnClick += (s, e) => MainMixer.AddMixerInput(new MediaFoundationReader("https://media.foxcouncil.com/radio/fcr.mp3"));
+
+        addSoundGenerator4.OnClick += (s, e) => MainMixer.AddMixerInput(new MediaFoundationReader("http://radio.plaza.one/mp3"));
     }
 
-    void DrawSoundTest()
+    float lastVUValue;  // To store the value from the last frame
+    float smoothedVUValue;  // The smoothed value you'll actually use
+    float lerpSpeed = 0.01f;  // Adjust as needed
+
+    float Lerp(float a, float b, float t)
+    {
+        return (1 - t) * a + t * b;
+    }
+
+    void DrawSoundTest(double deltaTime)
     {
         deleteAll.Draw(this);
         addSoundGenerator.Draw(this);
         addSoundGenerator2.Draw(this);
         addSoundGenerator3.Draw(this);
+        addSoundGenerator4.Draw(this);
 
         const int meterWidth = 20;
         const int meterHeight = 300;
         const int spacing = 10;
 
-        var value = MainMixer.LastVUValue;
-        value = (float)Math.Pow(value, .42f);
+        float currentVUValue = MainMixer.LastVUValue;
+        smoothedVUValue = Lerp(lastVUValue, currentVUValue, (float)deltaTime * lerpSpeed);
+        lastVUValue = currentVUValue;
+
+        var value = (float)Math.Pow(smoothedVUValue, .42f);
 
         var x = 250 + (meterWidth + spacing);
         var y = 350;
         var width = meterWidth;
         var height = (int)(value * meterHeight);
         var color = GetColor(value);
+
+        DrawRectFilled(x - 1, y - meterHeight - 1, width + 2, meterHeight + 2, Pixel.Black);
 
         DrawRectFilled(x, y - height, width, height, color);
 

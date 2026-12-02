@@ -18,6 +18,8 @@ public abstract partial class FoxEngine
 
         AudioOutEvent = new();
 
+        AudioOutEvent.DesiredLatency = 100;
+
         AudioOutEvent.Init(MainMixer);
 
         AudioOutEvent.Play();

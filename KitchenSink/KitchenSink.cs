@@ -33,7 +33,7 @@ internal partial class KitchenSink : FoxEngine
         // throw new NotImplementedException();
     }
 
-    public override void Update(double frameTime)
+    public override void Update(double deltaTime)
     {
         Clear(Pixel.Blue);
         
@@ -54,7 +54,7 @@ internal partial class KitchenSink : FoxEngine
         {
             case GameState.MainMenu: DrawMainMenu(); break;
             case GameState.Control: DrawControlTest(); break;
-            case GameState.Sound: DrawSoundTest(); break;
+            case GameState.Sound: DrawSoundTest(deltaTime); break;
         }
     }
 }

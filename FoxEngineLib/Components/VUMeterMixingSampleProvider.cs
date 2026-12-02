@@ -24,7 +24,7 @@ public class VUMeterMixingSampleProvider : MixingSampleProvider, ISampleProvider
         // Placeholder RMS calculation
         float sum = 0;
 
-        for (int i = offset; i < offset + samplesRead; i++)
+        for (int i = offset; i < offset + samplesRead; i += 2)
         {
             sum += buffer[i] * buffer[i];
         }
